@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام توفر الأدوية - Drug Availability System</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* ============================================
+           RESET & BASE STYLES
+           ============================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Primary Colors */
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --dark-gradient: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+
+            /* Status Colors */
+            /* متوفر = Green */
+            --available-gradient: linear-gradient(135deg, #00b894 0%, #55efc4 100%);
+            --available-solid: #00b894;
+            
+            /* غير متوفر = Red */
+            --not-available-gradient: linear-gradient(135deg, #d63031 0%, #ff7675 100%);
+            --not-available-solid: #d63031;
+            
+            /* شحيح = Orange */
+            --scarce-gradient: linear-gradient(135deg, #e17055 0%, #fab1a0 100%);
+            --scarce-solid: #e17055;
+            
+            /* مفقود = Gray */
+            --missing-gradient: linear-gradient(135deg, #636e72 0%, #b2bec3 100%);
+            --missing-solid: #636e72;
+
+            /* Background Colors */
+            --bg-primary: #f8f9fa;
+            --bg-secondary: #ffffff;
+            --bg-card: linear-gradient(145deg, #ffffff 0%, #f8f9fa 100%);
+
+            /* Text Colors */
+            --text-primary: #2d3748;
+            --text-secondary: #718096;
+            --text-light: #a0aec0;
+
+            /* Border Colors */
+            --border-light: #e2e8f0;
+            --border-medium: #cbd5e0;
+
+            /* Shadows */
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 2px 4px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 4px 6px rgba(0, 0, 0, 0.05);
+            --shadow-xl: 0 10px 15px rgba(0, 0, 0, 0.05);
+
+            /* Border Radius */
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+
+            /* Transitions */
+            --transition-fast: 0.2s ease;
+            --transition-normal: 0.3s ease;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--bg-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+            width: 100%;
+        }
+
+        /* ============================================
+           HEADER
+           ============================================ */
+        .header {
+            background: var(--primary-gradient);
+            box-shadow: var(--shadow-md);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            padding: 0.75rem 0; 
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(5px);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .logo-text {
+            display: flex;
+            flex-direction: column;
+            gap: 0.1rem;
+        }
+
+        .hospital-name {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: white;
+            margin: 0;
+            letter-spacing: 0.5px;
+            line-height: 1.2;
+        }
+
+        .department-name {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.95);
+            margin: 0;
+            line-height: 1.2;
+        }
+
+        .system-name {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.85);
+            font-weight: 500;
+            margin: 0;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-normal);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .btn-refresh i {
+            transition: transform var(--transition-normal);
+        }
+
+        .btn-refresh:active i {
+            transform: rotate(180deg);
+        }
+
+        /* ============================================
+           STATS GRID
+           ============================================ */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .stat-card {
+            background: var(--bg-secondary);
+            border-radius: var(--radius-md);
+            padding: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: var(--shadow-sm);
+            transition: all var(--transition-fast);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-card.active {
+            border-color: #667eea; 
+            background-color: #f0f4ff;
+        }
+
+        .stat-card.stat-available::before { background: var(--available-solid); }
+        .stat-card.stat-not-available::before { background: var(--not-available-solid); }
+        .stat-card.stat-scarce::before { background: var(--scarce-solid); }
+        .stat-card.stat-missing::before { background: var(--missing-solid); }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            flex-shrink: 0;
+            color: white;
+        }
+
+        .stat-available .stat-icon { background: var(--available-gradient); }
+        .stat-not-available .stat-icon { background: var(--not-available-gradient); }
+        .stat-scarce .stat-icon { background: var(--scarce-gradient); }
+        .stat-missing .stat-icon { background: var(--missing-gradient); }
+
+        .stat-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.1rem;
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .stat-available .stat-number { color: var(--available-solid); }
+        .stat-not-available .stat-number { color: var(--not-available-solid); }
+        .stat-scarce .stat-number { color: var(--scarce-solid); }
+        .stat-missing .stat-number { color: var(--missing-solid); }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        /* ============================================
+           SEARCH SECTION
+           ============================================ */
+        .search-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .search-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+            font-size: 1.1rem;
+            pointer-events: none;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.875rem 3rem 0.875rem 1.5rem;
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            font-size: 1rem;
+            font-family: inherit;
+            background: var(--bg-secondary);
+            box-shadow: var(--shadow-sm);
+            transition: border-color var(--transition-fast);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        /* ============================================
+           DRUGS LIST
+           ============================================ */
+        .drugs-list-container {
+            background: var(--bg-secondary);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border-light);
+        }
+
+        .drugs-list-header {
+            display: grid;
+            grid-template-columns: 60px 1fr 140px;
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--bg-primary);
+            color: var(--text-secondary);
+            font-weight: 700;
+            font-size: 0.9rem;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .drugs-list {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .drugs-list::-webkit-scrollbar { width: 6px; }
+        .drugs-list::-webkit-scrollbar-track { background: transparent; }
+        .drugs-list::-webkit-scrollbar-thumb { background: var(--border-medium); border-radius: 3px; }
+
+        .drug-row {
+            display: grid;
+            grid-template-columns: 60px 1fr 140px;
+            gap: 1rem;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-light);
+            align-items: center;
+            transition: background var(--transition-fast);
+        }
+
+        .drug-row:last-child { border-bottom: none; }
+        .drug-row:hover { background: rgba(0,0,0,0.02); }
+
+        .drug-id {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-light);
+            background: var(--bg-primary);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .drug-name {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            line-height: 1.4;
+            word-break: break-word;
+            dir: ltr;
+        }
+
+        .drug-status-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            padding: 0.35rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: white;
+            white-space: nowrap;
+            width: fit-content;
+        }
+
+        .drug-status-badge.status-available { background: var(--available-solid); }
+        .drug-status-badge.status-not-available { background: var(--not-available-solid); }
+        .drug-status-badge.status-scarce { background: var(--scarce-solid); }
+        .drug-status-badge.status-missing { background: var(--missing-solid); }
+
+        /* ============================================
+           LOADING & NO RESULTS
+           ============================================ */
+        .loading { text-align: center; padding: 3rem 1rem; }
+        .spinner {
+            width: 40px; height: 40px;
+            border: 3px solid rgba(102, 126, 234, 0.1);
+            border-top-color: #667eea; border-radius: 50%;
+            animation: spin 0.8s linear infinite; margin: 0 auto 1rem;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .no-results { text-align: center; padding: 3rem 1rem; color: var(--text-secondary); }
+        .no-results i { font-size: 3rem; color: var(--border-medium); margin-bottom: 1rem; display: block; }
+
+        /* ============================================
+           TOAST
+           ============================================ */
+        .toast {
+            position: fixed; bottom: 2rem; left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #333; color: white;
+            padding: 0.75rem 1.5rem; border-radius: 50px;
+            box-shadow: var(--shadow-lg);
+            opacity: 0; transition: all var(--transition-normal);
+            z-index: 2000; display: flex; align-items: center; gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+        .toast.active { transform: translateX(-50%) translateY(0); opacity: 1; }
+        .toast.success i { color: #55efc4; }
+        .toast.error i { color: #ff7675; }
+
+        /* ============================================
+           FOOTER
+           ============================================ */
+        .footer {
+            background: var(--dark-gradient); color: white;
+            padding: 1.5rem 0; margin-top: auto;
+            text-align: center; font-size: 0.85rem;
+        }
+
+        /* ============================================
+           MOBILE RESPONSIVENESS
+           ============================================ */
+        @media (max-width: 768px) {
+            .container { padding: 0 1rem; }
+            .header { padding: 0.5rem 0; }
+            .header-content { gap: 0.5rem; }
+            .logo-icon { width: 40px; height: 40px; font-size: 1.2rem; }
+            .hospital-name { font-size: 1.1rem; }
+            .department-name { font-size: 0.85rem; }
+            .system-name { display: none; }
+            .btn .btn-text { display: none; }
+
+            .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+            .stat-card { padding: 1rem; }
+            .stat-icon { width: 40px; height: 40px; font-size: 1.1rem; }
+            .stat-number { font-size: 1.25rem; }
+            .stat-label { font-size: 0.75rem; }
+
+            .drugs-list-header, .drug-row {
+                grid-template-columns: 40px 1fr;
+                gap: 0.75rem;
+            }
+            .list-header-col.list-status { display: none; }
+            .drug-status { grid-column: 1 / -1; display: flex; justify-content: flex-start; margin-top: 0.25rem; }
+            .drug-status-badge { width: 100%; justify-content: center; font-size: 0.75rem; padding: 0.25rem; }
+            .drug-id { width: 40px; font-size: 0.75rem; }
+        }
+
+        @media (max-width: 480px) {
+            .hospital-name { font-size: 1rem; }
+            .department-name { font-size: 0.8rem; }
+            .stats-grid { gap: 0.5rem; }
+            .stat-card { padding: 0.75rem; flex-direction: row; text-align: right; }
+            .stat-info { align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo-section">
+                    <div class="logo-icon">
+                        <i class="fas fa-hospital-alt"></i>
+                    </div>
+                    <div class="logo-text">
+                        <h1 class="hospital-name">Baghdad Teaching Hospital</h1>
+                        <h2 class="department-name">Pharmacy Department</h2>
+                        <p class="system-name">نظام توفر الأدوية - Drug Availability System</p>
+                    </div>
+                </div>
+                <button class="btn btn-refresh" onclick="loadDrugs()">
+                    <i class="fas fa-sync-alt"></i>
+                    <span class="btn-text">تحديث - Refresh</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card stat-available" id="card-متوفر" onclick="handleCardClick('متوفر')">
+                    <div class="stat-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-number" id="availableCount">0</span>
+                        <span class="stat-label">متوفر - Available</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card stat-not-available" id="card-غير متوفر" onclick="handleCardClick('غير متوفر')">
+                    <div class="stat-icon">
+                        <i class="fas fa-times-circle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-number" id="notAvailableCount">0</span>
+                        <span class="stat-label">غير متوفر - Not Avail</span>
+                    </div>
+                </div>
+
+                <div class="stat-card stat-scarce" id="card-شحيح" onclick="handleCardClick('شحيح')">
+                    <div class="stat-icon">
+                        <i class="fas fa-exclamation-circle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-number" id="scarceCount">0</span>
+                        <span class="stat-label">شحيح - Scarce</span>
+                    </div>
+                </div>
+
+                <div class="stat-card stat-missing" id="card-مفقود" onclick="handleCardClick('مفقود')">
+                    <div class="stat-icon">
+                        <i class="fas fa-minus-circle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-number" id="missingCount">0</span>
+                        <span class="stat-label">مفقود - Missing</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="search-section">
+                <div class="search-wrapper">
+                    <i class="fas fa-search search-icon"></i>
+                    <input
+                        type="text"
+                        id="searchInput"
+                        class="search-input"
+                        placeholder="ابحث عن دواء... / Search drug..."
+                        oninput="filterDrugs()"
+                    >
+                </div>
+            </div>
+
+            <!-- Loading Indicator -->
+            <div id="loadingIndicator" class="loading">
+                <div class="spinner"></div>
+                <p>جاري التحميل... Loading...</p>
+            </div>
+
+            <!-- Drugs List -->
+            <div class="drugs-list-container">
+                <div class="drugs-list-header">
+                    <div class="list-header-col list-id">#</div>
+                    <div class="list-header-col list-name">Drug Name - اسم الدواء</div>
+                    <div class="list-header-col list-status">Status - الحالة</div>
+                </div>
+                <div class="drugs-list" id="drugsList">
+                    <!-- Drugs will be loaded here -->
+                </div>
+            </div>
+
+            <div id="noResults" class="no-results" style="display: none;">
+                <i class="fas fa-search"></i>
+                <p>لا توجد نتائج - No results found</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <i class="fas fa-info-circle toast-icon"></i>
+        <span id="toastMessage"></span>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>Baghdad Teaching Hospital - Pharmacy Department © 2026</p>
+        </div>
+    </footer>
+
+    <script>
+        // ============================================
+        // CONFIGURATION
+        // ============================================
+
+        const API_URL = "https://script.google.com/macros/s/AKfycby403iE9MsrZ1zOIxTCvWrk2HWhsRgqcKEoaiz5KUFIODxCpDR6yq9H0umww4X7G2jE/exec";
+
+        const VALID_STATUSES = ['متوفر', 'غير متوفر', 'مفقود', 'شحيح'];
+
+        const STATUS_CONFIG = {
+            'متوفر': {
+                class: 'status-available',
+                icon: 'fa-check-circle',
+                label: 'متوفر - Available'
+            },
+            'غير متوفر': {
+                class: 'status-not-available',
+                icon: 'fa-times-circle',
+                label: 'غير متوفر - Not Available'
+            },
+            'شحيح': {
+                class: 'status-scarce',
+                icon: 'fa-exclamation-circle',
+                label: 'شحيح - Scarce'
+            },
+            'مفقود': {
+                class: 'status-missing',
+                icon: 'fa-minus-circle',
+                label: 'مفقود - Missing'
+            }
+        };
+
+        // Global state
+        let allDrugs = [];
+        let filteredDrugs = [];
+        let activeStatusFilter = null;
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDrugs();
+        });
+
+        // ============================================
+        // API FUNCTIONS
+        // ============================================
+
+        async function loadDrugs() {
+            showLoading(true);
+            try {
+                const response = await fetch(API_URL);
+                const text = await response.text();
+
+                let data;
+                try {
+                    data = JSON.parse(text);
+                } catch (e) {
+                    console.error('Parse error:', e);
+                    throw new Error('Invalid JSON response');
+                }
+
+                if (data.success && data.data) {
+                    allDrugs = data.data;
+                    filterDrugs(); 
+                    updateStats();
+                    showToast('تم تحميل البيانات بنجاح - Data loaded', 'success');
+                } else {
+                    throw new Error(data.error || 'Failed to load data');
+                }
+            } catch (error) {
+                console.error('Error loading drugs:', error);
+                showToast('خطأ في الاتصال - Connection Error', 'error');
+                showSampleData();
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // ============================================
+        // LOGIC: SMART STATUS DETECTION
+        // ============================================
+
+        /**
+         * Helper function to determine style based on partial match.
+         * Allows "متوفر استشارية" to match "متوفر" config.
+         */
+        function getStatusConfig(statusString) {
+            const status = statusString || '';
+            
+            // Check in order of priority (or specificity)
+            if (status.includes('غير متوفر')) return STATUS_CONFIG['غير متوفر'];
+            if (status.includes('شحيح')) return STATUS_CONFIG['شحيح'];
+            if (status.includes('مفقود')) return STATUS_CONFIG['مفقود'];
+            if (status.includes('متوفر')) return STATUS_CONFIG['متوفر'];
+            
+            // Fallback
+            return STATUS_CONFIG['متوفر'];
+        }
+
+        // ============================================
+        // INTERACTION LOGIC
+        // ============================================
+
+        function handleCardClick(status) {
+            if (activeStatusFilter === status) {
+                activeStatusFilter = null;
+                showToast('عرض جميع الأدوية - Show all', 'info');
+            } else {
+                activeStatusFilter = status;
+                showToast(`تصفية: ${status}`, 'info');
+            }
+            
+            document.querySelectorAll('.stat-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            
+            if (activeStatusFilter) {
+                const activeCard = document.getElementById(`card-${activeStatusFilter}`);
+                if (activeCard) activeCard.classList.add('active');
+            }
+
+            filterDrugs();
+        }
+
+        // ============================================
+        // UI FUNCTIONS
+        // ============================================
+
+        function renderDrugs() {
+            const drugsList = document.getElementById('drugsList');
+            const noResults = document.getElementById('noResults');
+
+            if (filteredDrugs.length === 0) {
+                drugsList.innerHTML = '';
+                noResults.style.display = 'block';
+                return;
+            }
+
+            noResults.style.display = 'none';
+
+            drugsList.innerHTML = filteredDrugs.map(drug => {
+                // Use the smart status function instead of direct lookup
+                const statusConfig = getStatusConfig(drug.status);
+
+                return `
+                    <div class="drug-row">
+                        <div class="drug-id">#${drug.id}</div>
+                        <div class="drug-name">${escapeHtml(drug.name)}</div>
+                        <div class="drug-status">
+                            <span class="drug-status-badge ${statusConfig.class}">
+                                <i class="fas ${statusConfig.icon}"></i>
+                                <!-- Displays the full text, e.g. "متوفر استشارية" -->
+                                <span>${drug.status}</span>
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterDrugs() {
+            const searchInput = document.getElementById('searchInput');
+            const query = searchInput.value.toLowerCase().trim();
+
+            let result = allDrugs;
+
+            // 1. Apply Status Card Filter (using includes to catch compound statuses)
+            if (activeStatusFilter) {
+                result = result.filter(drug => drug.status.includes(activeStatusFilter));
+            }
+
+            // 2. Apply Search Text Filter
+            if (query) {
+                result = result.filter(drug =>
+                    drug.name.toLowerCase().includes(query)
+                );
+            }
+
+            filteredDrugs = result;
+            renderDrugs();
+        }
+
+        function updateStats() {
+            const stats = {
+                available: 0,
+                notAvailable: 0,
+                scarce: 0,
+                missing: 0
+            };
+
+            allDrugs.forEach(drug => {
+                // Use smart detection for stats as well
+                if (drug.status.includes('غير متوفر')) stats.notAvailable++;
+                else if (drug.status.includes('شحيح')) stats.scarce++;
+                else if (drug.status.includes('مفقود')) stats.missing++;
+                else if (drug.status.includes('متوفر')) stats.available++;
+            });
+
+            animateNumber('availableCount', stats.available);
+            animateNumber('notAvailableCount', stats.notAvailable);
+            animateNumber('scarceCount', stats.scarce);
+            animateNumber('missingCount', stats.missing);
+        }
+
+        function animateNumber(elementId, targetValue) {
+            const element = document.getElementById(elementId);
+            if (!element) return;
+            element.textContent = targetValue; 
+        }
+
+        function showLoading(show) {
+            const loading = document.getElementById('loadingIndicator');
+            const drugsListContainer = document.querySelector('.drugs-list-container');
+
+            if (show) {
+                loading.style.display = 'block';
+                if (drugsListContainer) drugsListContainer.style.display = 'none';
+            } else {
+                loading.style.display = 'none';
+                if (drugsListContainer) drugsListContainer.style.display = 'block';
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+
+            toastMessage.textContent = message;
+            toast.className = `toast ${type} active`;
+
+            setTimeout(() => {
+                toast.classList.remove('active');
+            }, 3000);
+        }
+
+        function showSampleData() {
+            allDrugs = [
+                { id: '1', name: 'Paracetamol 500mg', status: 'متوفر' },
+                { id: '2', name: 'Ibuprofen 400mg', status: 'متوفر استشارية' }, // Example of compound status
+                { id: '3', name: 'Amoxicillin 500mg', status: 'شحيح' },
+                { id: '4', name: 'Omeprazole 20mg', status: 'متوفر' },
+                { id: '5', name: 'Metformin 500mg', status: 'غير متوفر' },
+                { id: '6', name: 'Losartan 50mg', status: 'متوفر' },
+                { id: '7', name: 'Atorvastatin 20mg', status: 'مفقود' },
+                { id: '8', name: 'Citalopram 20mg', status: 'متوفر' },
+                { id: '9', name: 'Diclofenac 50mg', status: 'شحيح' },
+                { id: '10', name: 'Ranitidine 150mg', status: 'غير متوفر' },
+                { id: '11', name: 'Aspirin 100mg', status: 'متوفر' },
+                { id: '12', name: 'Lisinopril 10mg', status: 'مفقود' },
+                { id: '13', name: 'Ciprofloxacin 500mg', status: 'متوفر' },
+                { id: '14', name: 'Pantoprazole 40mg', status: 'متوفر' },
+                { id: '15', name: 'Warfarin 5mg', status: 'شحيح' }
+            ];
+            filterDrugs();
+            updateStats();
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Auto-refresh every 5 minutes
+        setInterval(() => {
+            loadDrugs();
+        }, 5 * 60 * 1000);
+    </script>
+</body>
+</html>
