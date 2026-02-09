@@ -11,262 +11,296 @@
     
     <style>
         /* ============================================
-           RESET & BASE STYLES
+           NEUROMORPHIC DESIGN SYSTEM (V3)
            ============================================ */
+        :root {
+            /* --- LIGHT THEME (Default) --- */
+            --neu-bg: #e0e5ec;
+            --neu-shadow-light: #ffffff;
+            --neu-shadow-dark: #a3b1c6;
+            
+            /* Typography Colors */
+            --text-primary: #4d5b7c;
+            --text-secondary: #7d8da6;
+            --text-light: #aebacf;
+            
+            /* --- BRIGHTER STATUS COLORS --- */
+            /* متوفر = Bright Green */
+            --available-gradient: linear-gradient(145deg, #00e676, #69f0ae);
+            --available-solid: #00e676;
+            --available-glow: rgba(0, 230, 118, 0.4);
+            
+            /* غير متوفر = Bright Red */
+            --not-available-gradient: linear-gradient(145deg, #ff3d00, #ff6e40);
+            --not-available-solid: #ff3d00;
+            --not-available-glow: rgba(255, 61, 0, 0.4);
+            
+            /* شحيح = Bright Orange */
+            --scarce-gradient: linear-gradient(145deg, #ff9100, #ffab40);
+            --scarce-solid: #ff9100;
+            --scarce-glow: rgba(255, 145, 0, 0.4);
+            
+            /* مفقود = Light Blue-Gray */
+            --missing-gradient: linear-gradient(145deg, #90a4ae, #cfd8dc);
+            --missing-solid: #90a4ae;
+            --missing-glow: rgba(144, 164, 174, 0.4);
+
+            /* Separator Color */
+            --border-color: rgba(0,0,0,0.08);
+
+            /* Primary Accent */
+            --primary-gradient: linear-gradient(145deg, #8b5cf6, #7c3aed);
+            --primary-shadow: #6d28d9;
+
+            /* Dimensions */
+            --radius-xl: 24px;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+        }
+
+        /* --- DARK THEME --- */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --neu-bg: #292d3e;
+                --neu-shadow-light: #363b50;
+                --neu-shadow-dark: #1c1f29;
+                
+                --text-primary: #e2e8f0;
+                --text-secondary: #94a3b8;
+                --text-light: #64748b;
+
+                /* Keep colors bright but adjust gradients for dark bg */
+                --missing-gradient: linear-gradient(145deg, #607d8b, #b0bec5);
+                --border-color: rgba(255,255,255,0.1);
+            }
+        }
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-        }
-
-        :root {
-            /* Primary Colors */
-            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            --dark-gradient: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-
-            /* Status Colors */
-            /* متوفر = Green */
-            --available-gradient: linear-gradient(135deg, #00b894 0%, #55efc4 100%);
-            --available-solid: #00b894;
-            
-            /* غير متوفر = Red */
-            --not-available-gradient: linear-gradient(135deg, #d63031 0%, #ff7675 100%);
-            --not-available-solid: #d63031;
-            
-            /* شحيح = Orange */
-            --scarce-gradient: linear-gradient(135deg, #e17055 0%, #fab1a0 100%);
-            --scarce-solid: #e17055;
-            
-            /* مفقود = Gray */
-            --missing-gradient: linear-gradient(135deg, #636e72 0%, #b2bec3 100%);
-            --missing-solid: #636e72;
-
-            /* Background Colors */
-            --bg-primary: #f8f9fa;
-            --bg-secondary: #ffffff;
-            --bg-card: linear-gradient(145deg, #ffffff 0%, #f8f9fa 100%);
-
-            /* Text Colors */
-            --text-primary: #2d3748;
-            --text-secondary: #718096;
-            --text-light: #a0aec0;
-
-            /* Border Colors */
-            --border-light: #e2e8f0;
-            --border-medium: #cbd5e0;
-
-            /* Shadows */
-            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
-            --shadow-md: 0 2px 4px rgba(0, 0, 0, 0.05);
-            --shadow-lg: 0 4px 6px rgba(0, 0, 0, 0.05);
-            --shadow-xl: 0 10px 15px rgba(0, 0, 0, 0.05);
-
-            /* Border Radius */
-            --radius-sm: 8px;
-            --radius-md: 12px;
-            --radius-lg: 16px;
-            --radius-xl: 20px;
-
-            /* Transitions */
-            --transition-fast: 0.2s ease;
-            --transition-normal: 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
         }
 
         body {
             font-family: 'Cairo', sans-serif;
-            background: var(--bg-primary);
+            background-color: var(--neu-bg);
+            color: var(--text-primary);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
-            color: var(--text-primary);
             line-height: 1.6;
-            overflow-x: hidden;
+            background-image: radial-gradient(circle at 10% 20%, rgba(255,255,255,0.05) 0%, transparent 20%),
+                              radial-gradient(circle at 90% 80%, rgba(0,0,0,0.02) 0%, transparent 20%);
+            transition: background-color 0.3s ease, color 0.3s ease;
         }
 
         .container {
-            max-width: 1400px;
+            max-width: 1200px;
             margin: 0 auto;
             padding: 0 1.5rem;
             width: 100%;
         }
 
         /* ============================================
+           NEU HELPERS
+           ============================================ */
+        
+        .neu-raised {
+            background: var(--neu-bg);
+            box-shadow: 
+                8px 8px 16px var(--neu-shadow-dark), 
+                -8px -8px 16px var(--neu-shadow-light);
+            border-radius: var(--radius-lg);
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: background-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .neu-inset {
+            background: var(--neu-bg);
+            box-shadow: 
+                inset 6px 6px 12px var(--neu-shadow-dark), 
+                inset -6px -6px 12px var(--neu-shadow-light);
+            border-radius: var(--radius-md);
+            border: none;
+            color: var(--text-primary);
+        }
+
+        .neu-btn {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .neu-btn:active {
+            box-shadow: 
+                inset 4px 4px 8px var(--neu-shadow-dark), 
+                inset -4px -4px 8px var(--neu-shadow-light);
+            transform: translateY(1px);
+        }
+
+        /* ============================================
            HEADER
            ============================================ */
         .header {
-            background: var(--primary-gradient);
-            box-shadow: var(--shadow-md);
             position: sticky;
-            top: 0;
+            top: 15px;
             z-index: 1000;
-            padding: 0.75rem 0; 
+            padding: 1rem 0;
+            margin-bottom: 1.5rem;
+            backdrop-filter: blur(10px);
+            background: rgba(224, 229, 236, 0.6);
         }
+        @media (prefers-color-scheme: dark) { .header { background: rgba(41, 45, 62, 0.6); } }
 
         .header-content {
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 1rem;
-            flex-wrap: wrap;
+            padding: 0.6rem 1.5rem;
+            border-radius: 50px; 
+            background: var(--neu-bg);
+            box-shadow: 
+                6px 6px 12px var(--neu-shadow-dark), 
+                -6px -6px 12px var(--neu-shadow-light);
         }
 
         .logo-section {
             display: flex;
             align-items: center;
-            gap: 1rem;
+            gap: 0.75rem;
         }
 
         .logo-icon {
-            width: 50px;
-            height: 50px;
-            background: rgba(255, 255, 255, 0.2);
-            backdrop-filter: blur(5px);
-            border-radius: var(--radius-md);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.5rem;
+            font-size: 1.1rem;
             color: white;
-            box-shadow: var(--shadow-sm);
+            background: var(--primary-gradient);
+            box-shadow: 
+                3px 3px 6px rgba(109, 40, 217, 0.3), 
+                -3px -3px 6px rgba(255, 255, 255, 0.5);
         }
 
-        .logo-text {
-            display: flex;
-            flex-direction: column;
-            gap: 0.1rem;
-        }
+        .logo-text { display: flex; flex-direction: column; gap: 0; }
 
         .hospital-name {
-            font-size: 1.25rem;
+            font-size: 1rem;
             font-weight: 800;
-            color: white;
-            margin: 0;
-            letter-spacing: 0.5px;
+            color: var(--text-primary);
+            letter-spacing: -0.3px;
             line-height: 1.2;
         }
 
         .department-name {
-            font-size: 0.95rem;
-            font-weight: 600;
-            color: rgba(255, 255, 255, 0.95);
-            margin: 0;
-            line-height: 1.2;
-        }
-
-        .system-name {
             font-size: 0.75rem;
-            color: rgba(255, 255, 255, 0.85);
-            font-weight: 500;
-            margin: 0;
+            font-weight: 600;
+            color: var(--text-secondary);
         }
+        .system-name { display: none; }
 
         .btn {
-            padding: 0.5rem 1rem;
-            border: none;
-            border-radius: var(--radius-sm);
+            padding: 0.4rem 1rem;
+            border-radius: 50px;
             font-family: inherit;
-            font-size: 0.9rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all var(--transition-normal);
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            background: var(--neu-bg);
+            box-shadow: 
+                3px 3px 6px var(--neu-shadow-dark), 
+                -3px -3px 6px var(--neu-shadow-light);
+            border: none;
             display: inline-flex;
             align-items: center;
             gap: 0.5rem;
-            background: rgba(255, 255, 255, 0.2);
-            color: white;
-            border: 1px solid rgba(255, 255, 255, 0.3);
         }
-
-        .btn:hover {
-            background: rgba(255, 255, 255, 0.3);
-            transform: translateY(-1px);
-        }
-
-        .btn-refresh i {
-            transition: transform var(--transition-normal);
-        }
-
-        .btn-refresh:active i {
-            transform: rotate(180deg);
-        }
+        .btn:hover { color: var(--primary-shadow); }
 
         /* ============================================
-           STATS GRID
+           STATS GRID (REDUCED SIZE & BRIGHT COLORS)
            ============================================ */
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            /* Smaller columns */
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
             gap: 1rem;
-            margin: 1.5rem 0;
+            margin-bottom: 2rem;
         }
 
         .stat-card {
-            background: var(--bg-secondary);
-            border-radius: var(--radius-md);
-            padding: 1.25rem;
+            /* Tighter padding */
+            padding: 0.75rem;
             display: flex;
             align-items: center;
-            gap: 1rem;
-            box-shadow: var(--shadow-sm);
-            transition: all var(--transition-fast);
-            position: relative;
-            overflow: hidden;
+            gap: 0.75rem;
             cursor: pointer;
-            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
         }
 
-        .stat-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 4px;
-        }
-
-        .stat-card:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-md);
-        }
-
+        /* ACTIVE STATE - GLOW EFFECT */
         .stat-card.active {
-            border-color: #667eea; 
-            background-color: #f0f4ff;
+            box-shadow: 
+                inset 4px 4px 8px var(--neu-shadow-dark), 
+                inset -4px -4px 8px var(--neu-shadow-light);
+            border: 1px solid rgba(255,255,255,0.2);
         }
 
-        .stat-card.stat-available::before { background: var(--available-solid); }
-        .stat-card.stat-not-available::before { background: var(--not-available-solid); }
-        .stat-card.stat-scarce::before { background: var(--scarce-solid); }
-        .stat-card.stat-missing::before { background: var(--missing-solid); }
+        /* Specific Glows for Active States */
+        .stat-available.active { background: linear-gradient(145deg, rgba(0,230,118,0.1), transparent); box-shadow: inset 4px 4px 8px var(--neu-shadow-dark), inset -4px -4px 8px var(--neu-shadow-light), 0 0 12px var(--available-glow); }
+        .stat-not-available.active { background: linear-gradient(145deg, rgba(255,61,0,0.1), transparent); box-shadow: inset 4px 4px 8px var(--neu-shadow-dark), inset -4px -4px 8px var(--neu-shadow-light), 0 0 12px var(--not-available-glow); }
+        .stat-scarce.active { background: linear-gradient(145deg, rgba(255,145,0,0.1), transparent); box-shadow: inset 4px 4px 8px var(--neu-shadow-dark), inset -4px -4px 8px var(--neu-shadow-light), 0 0 12px var(--scarce-glow); }
+        .stat-missing.active { background: linear-gradient(145deg, rgba(144,164,174,0.1), transparent); box-shadow: inset 4px 4px 8px var(--neu-shadow-dark), inset -4px -4px 8px var(--neu-shadow-light), 0 0 12px var(--missing-glow); }
 
+        /* Smaller Icon */
         .stat-icon {
-            width: 50px;
-            height: 50px;
-            border-radius: var(--radius-sm);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.4rem;
-            flex-shrink: 0;
+            font-size: 1.2rem;
             color: white;
+            flex-shrink: 0;
+            background: linear-gradient(145deg, #ffffff, #e6e6e6);
+            box-shadow: 
+                4px 4px 8px var(--neu-shadow-dark), 
+                -4px -4px 8px var(--neu-shadow-light);
+        }
+        @media (prefers-color-scheme: dark) { .stat-icon { background: var(--neu-bg); } }
+
+        .stat-icon::before {
+            content: '';
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            z-index: 0;
         }
 
-        .stat-available .stat-icon { background: var(--available-gradient); }
-        .stat-not-available .stat-icon { background: var(--not-available-gradient); }
-        .stat-scarce .stat-icon { background: var(--scarce-gradient); }
-        .stat-missing .stat-icon { background: var(--missing-gradient); }
+        .stat-icon i { position: relative; z-index: 1; text-shadow: 1px 1px 2px rgba(0,0,0,0.2); }
 
-        .stat-info {
-            display: flex;
-            flex-direction: column;
-            gap: 0.1rem;
-        }
+        .stat-available .stat-icon::before { background: var(--available-gradient); }
+        .stat-not-available .stat-icon::before { background: var(--not-available-gradient); }
+        .stat-scarce .stat-icon::before { background: var(--scarce-gradient); }
+        .stat-missing .stat-icon::before { background: var(--missing-gradient); }
 
+        .stat-info { display: flex; flex-direction: column; gap: 0; }
+
+        /* Smaller Number */
         .stat-number {
-            font-size: 1.5rem;
+            font-size: 1.4rem;
             font-weight: 800;
-            line-height: 1.2;
+            line-height: 1;
         }
+
+        @media (prefers-color-scheme: dark) { .stat-number { text-shadow: none; } }
 
         .stat-available .stat-number { color: var(--available-solid); }
         .stat-not-available .stat-number { color: var(--not-available-solid); }
@@ -274,111 +308,126 @@
         .stat-missing .stat-number { color: var(--missing-solid); }
 
         .stat-label {
-            font-size: 0.85rem;
+            font-size: 0.7rem;
             color: var(--text-secondary);
             font-weight: 600;
+            margin-top: 2px;
         }
 
         /* ============================================
            SEARCH SECTION
            ============================================ */
-        .search-section {
-            margin-bottom: 1.5rem;
-        }
-
-        .search-wrapper {
-            position: relative;
-            width: 100%;
-            max-width: 600px;
-            margin: 0 auto;
-        }
-
+        .search-section { margin-bottom: 2rem; }
+        .search-wrapper { position: relative; width: 100%; max-width: 600px; margin: 0 auto; }
         .search-icon {
             position: absolute;
-            right: 1rem;
+            right: 1.25rem;
             top: 50%;
             transform: translateY(-50%);
             color: var(--text-light);
             font-size: 1.1rem;
             pointer-events: none;
         }
-
         .search-input {
             width: 100%;
-            padding: 0.875rem 3rem 0.875rem 1.5rem;
-            border: 1px solid var(--border-light);
-            border-radius: var(--radius-lg);
+            padding: 1rem 3rem 1rem 1.5rem;
+            border-radius: 50px;
             font-size: 1rem;
             font-family: inherit;
-            background: var(--bg-secondary);
-            box-shadow: var(--shadow-sm);
-            transition: border-color var(--transition-fast);
+            background: var(--neu-bg);
+            box-shadow: 
+                inset 5px 5px 10px var(--neu-shadow-dark), 
+                inset -5px -5px 10px var(--neu-shadow-light);
+            transition: all 0.3s ease;
+            color: var(--text-primary);
         }
-
+        .search-input::placeholder { color: var(--text-light); }
         .search-input:focus {
             outline: none;
-            border-color: #667eea;
+            box-shadow: 
+                inset 6px 6px 12px var(--neu-shadow-dark), 
+                inset -6px -6px 12px var(--neu-shadow-light);
         }
 
         /* ============================================
-           DRUGS LIST
+           DRUGS LIST (BORDER ADDED)
            ============================================ */
         .drugs-list-container {
-            background: var(--bg-secondary);
-            border-radius: var(--radius-md);
-            box-shadow: var(--shadow-sm);
-            overflow: hidden;
-            margin-bottom: 2rem;
-            border: 1px solid var(--border-light);
+            border-radius: var(--radius-xl);
+            padding: 1.5rem;
+            margin-bottom: 3rem;
+            background: var(--neu-bg);
+            box-shadow: 
+                12px 12px 24px var(--neu-shadow-dark), 
+                -12px -12px 24px var(--neu-shadow-light);
         }
 
         .drugs-list-header {
             display: grid;
-            grid-template-columns: 60px 1fr 140px;
+            grid-template-columns: 50px 1fr 140px;
             gap: 1rem;
-            padding: 1rem;
-            background: var(--bg-primary);
+            padding: 0 0.5rem 0.75rem 0.5rem;
             color: var(--text-secondary);
             font-weight: 700;
-            font-size: 0.9rem;
-            border-bottom: 1px solid var(--border-light);
+            font-size: 0.85rem;
+            border-bottom: 2px solid var(--border-color);
         }
 
         .drugs-list {
             max-height: 600px;
             overflow-y: auto;
+            padding-right: 5px;
         }
-
         .drugs-list::-webkit-scrollbar { width: 6px; }
         .drugs-list::-webkit-scrollbar-track { background: transparent; }
-        .drugs-list::-webkit-scrollbar-thumb { background: var(--border-medium); border-radius: 3px; }
+        .drugs-list::-webkit-scrollbar-thumb { background: var(--neu-shadow-dark); border-radius: 10px; }
 
         .drug-row {
             display: grid;
-            grid-template-columns: 60px 1fr 140px;
+            grid-template-columns: 50px 1fr 140px;
             gap: 1rem;
-            padding: 1rem;
-            border-bottom: 1px solid var(--border-light);
+            padding: 1rem 0.5rem;
             align-items: center;
-            transition: background var(--transition-fast);
+            transition: all 0.2s ease;
+            border-radius: var(--radius-md);
+            margin-bottom: 0.5rem;
+            /* ADDED COLOR BORDER */
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .drug-row:last-child { border-bottom: none; }
+
+        .drug-row:hover {
+            background: rgba(255,255,255,0.3);
+            box-shadow: 
+                5px 5px 10px rgba(0,0,0,0.05), 
+                -5px -5px 10px rgba(255,255,255,0.5);
+        }
+        @media (prefers-color-scheme: dark) {
+            .drug-row:hover {
+                background: rgba(255,255,255,0.05);
+                box-shadow: 
+                    5px 5px 10px rgba(0,0,0,0.2), 
+                    -5px -5px 10px rgba(255,255,255,0.05);
+            }
         }
 
-        .drug-row:last-child { border-bottom: none; }
-        .drug-row:hover { background: rgba(0,0,0,0.02); }
-
         .drug-id {
-            font-size: 0.85rem;
+            font-size: 0.75rem;
             font-weight: 700;
             color: var(--text-light);
-            background: var(--bg-primary);
+            background: var(--neu-bg);
             padding: 0.25rem 0.5rem;
-            border-radius: 4px;
+            border-radius: 8px;
             text-align: center;
+            box-shadow: 
+                inset 2px 2px 4px var(--neu-shadow-dark), 
+                inset -2px -2px 4px var(--neu-shadow-light);
         }
 
         .drug-name {
-            font-size: 1rem;
-            font-weight: 600;
+            font-size: 0.95rem;
+            font-weight: 700;
             color: var(--text-primary);
             line-height: 1.4;
             word-break: break-word;
@@ -390,19 +439,19 @@
             align-items: center;
             justify-content: center;
             gap: 0.4rem;
-            padding: 0.35rem 0.75rem;
+            padding: 0.35rem 0.8rem;
             border-radius: 20px;
-            font-size: 0.8rem;
+            font-size: 0.75rem;
             font-weight: 700;
             color: white;
             white-space: nowrap;
-            width: fit-content;
+            box-shadow: 3px 3px 6px rgba(0,0,0,0.15);
         }
 
-        .drug-status-badge.status-available { background: var(--available-solid); }
-        .drug-status-badge.status-not-available { background: var(--not-available-solid); }
-        .drug-status-badge.status-scarce { background: var(--scarce-solid); }
-        .drug-status-badge.status-missing { background: var(--missing-solid); }
+        .drug-status-badge.status-available { background: var(--available-gradient); }
+        .drug-status-badge.status-not-available { background: var(--not-available-gradient); }
+        .drug-status-badge.status-scarce { background: var(--scarce-gradient); }
+        .drug-status-badge.status-missing { background: var(--missing-gradient); }
 
         /* ============================================
            LOADING & NO RESULTS
@@ -410,39 +459,70 @@
         .loading { text-align: center; padding: 3rem 1rem; }
         .spinner {
             width: 40px; height: 40px;
-            border: 3px solid rgba(102, 126, 234, 0.1);
-            border-top-color: #667eea; border-radius: 50%;
-            animation: spin 0.8s linear infinite; margin: 0 auto 1rem;
+            border: 3px solid var(--neu-bg);
+            border-top-color: var(--primary-shadow); 
+            border-radius: 50%;
+            box-shadow: 5px 5px 10px var(--neu-shadow-dark), -5px -5px 10px var(--neu-shadow-light);
+            animation: spin 0.8s linear infinite; 
+            margin: 0 auto 1rem;
         }
         @keyframes spin { to { transform: rotate(360deg); } }
 
         .no-results { text-align: center; padding: 3rem 1rem; color: var(--text-secondary); }
-        .no-results i { font-size: 3rem; color: var(--border-medium); margin-bottom: 1rem; display: block; }
+        .no-results i { 
+            font-size: 3rem; 
+            color: var(--text-light); 
+            margin-bottom: 1rem; 
+            display: block; 
+            padding: 1.25rem;
+            border-radius: 50%;
+            background: var(--neu-bg);
+            box-shadow: 
+                6px 6px 12px var(--neu-shadow-dark), 
+                -6px -6px 12px var(--neu-shadow-light);
+        }
 
         /* ============================================
            TOAST
            ============================================ */
         .toast {
-            position: fixed; bottom: 2rem; left: 50%;
+            position: fixed; 
+            bottom: 2rem; 
+            left: 50%;
             transform: translateX(-50%) translateY(100px);
-            background: #333; color: white;
-            padding: 0.75rem 1.5rem; border-radius: 50px;
-            box-shadow: var(--shadow-lg);
-            opacity: 0; transition: all var(--transition-normal);
-            z-index: 2000; display: flex; align-items: center; gap: 0.5rem;
+            background: var(--neu-bg);
+            color: var(--text-primary);
+            padding: 0.8rem 1.5rem; 
+            border-radius: 50px;
+            box-shadow: 
+                8px 8px 16px var(--neu-shadow-dark), 
+                -8px -8px 16px var(--neu-shadow-light);
+            opacity: 0; 
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 2000; 
+            display: flex; 
+            align-items: center; 
+            gap: 0.75rem;
             font-size: 0.9rem;
+            font-weight: 600;
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(5px);
         }
         .toast.active { transform: translateX(-50%) translateY(0); opacity: 1; }
-        .toast.success i { color: #55efc4; }
-        .toast.error i { color: #ff7675; }
+        .toast.success i { color: var(--available-solid); }
+        .toast.error i { color: var(--not-available-solid); }
+        .toast i { font-size: 1.1rem; }
 
         /* ============================================
            FOOTER
            ============================================ */
         .footer {
-            background: var(--dark-gradient); color: white;
-            padding: 1.5rem 0; margin-top: auto;
-            text-align: center; font-size: 0.85rem;
+            color: var(--text-secondary);
+            padding: 2rem 0; 
+            margin-top: auto;
+            text-align: center; 
+            font-size: 0.8rem;
+            font-weight: 500;
         }
 
         /* ============================================
@@ -450,36 +530,25 @@
            ============================================ */
         @media (max-width: 768px) {
             .container { padding: 0 1rem; }
-            .header { padding: 0.5rem 0; }
-            .header-content { gap: 0.5rem; }
-            .logo-icon { width: 40px; height: 40px; font-size: 1.2rem; }
-            .hospital-name { font-size: 1.1rem; }
-            .department-name { font-size: 0.85rem; }
-            .system-name { display: none; }
-            .btn .btn-text { display: none; }
+            .header { top: 10px; padding: 0.75rem 0; margin-bottom: 1rem; }
+            .header-content { flex-direction: column; gap: 0.75rem; border-radius: 20px; padding: 1rem; width: 95%; margin: 0 auto; }
+            .logo-section { width: 100%; justify-content: center; }
+            .logo-icon { width: 36px; height: 36px; font-size: 1rem; }
+            .btn { width: 100%; justify-content: center; padding: 0.6rem; }
 
-            .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
-            .stat-card { padding: 1rem; }
-            .stat-icon { width: 40px; height: 40px; font-size: 1.1rem; }
-            .stat-number { font-size: 1.25rem; }
-            .stat-label { font-size: 0.75rem; }
+            .stats-grid { grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+            .stat-card { padding: 0.6rem; flex-direction: column; text-align: center; gap: 0.4rem; }
+            .stat-icon { width: 36px; height: 36px; font-size: 1rem; }
+            .stat-icon::before { width: 26px; height: 26px; }
+            .stat-number { font-size: 1.2rem; }
+            .stat-label { font-size: 0.65rem; }
 
-            .drugs-list-header, .drug-row {
-                grid-template-columns: 40px 1fr;
-                gap: 0.75rem;
-            }
+            .drugs-list-container { padding: 1rem; }
+            .drugs-list-header, .drug-row { grid-template-columns: 35px 1fr; gap: 0.75rem; }
             .list-header-col.list-status { display: none; }
-            .drug-status { grid-column: 1 / -1; display: flex; justify-content: flex-start; margin-top: 0.25rem; }
-            .drug-status-badge { width: 100%; justify-content: center; font-size: 0.75rem; padding: 0.25rem; }
-            .drug-id { width: 40px; font-size: 0.75rem; }
-        }
-
-        @media (max-width: 480px) {
-            .hospital-name { font-size: 1rem; }
-            .department-name { font-size: 0.8rem; }
-            .stats-grid { gap: 0.5rem; }
-            .stat-card { padding: 0.75rem; flex-direction: row; text-align: right; }
-            .stat-info { align-items: flex-start; }
+            .drug-status { grid-column: 1 / -1; display: flex; justify-content: center; margin-top: 0.25rem; }
+            .drug-status-badge { width: 100%; font-size: 0.75rem; padding: 0.4rem; }
+            .drug-id { width: 35px; font-size: 0.7rem; }
         }
     </style>
 </head>
@@ -495,12 +564,11 @@
                     <div class="logo-text">
                         <h1 class="hospital-name">Baghdad Teaching Hospital</h1>
                         <h2 class="department-name">Pharmacy Department</h2>
-                        <p class="system-name">نظام توفر الأدوية - Drug Availability System</p>
                     </div>
                 </div>
-                <button class="btn btn-refresh" onclick="loadDrugs()">
+                <button class="btn btn-refresh neu-btn" onclick="loadDrugs()">
                     <i class="fas fa-sync-alt"></i>
-                    <span class="btn-text">تحديث - Refresh</span>
+                    <span class="btn-text">تحديث</span>
                 </button>
             </div>
         </div>
@@ -511,43 +579,43 @@
         <div class="container">
             <!-- Stats Cards -->
             <div class="stats-grid">
-                <div class="stat-card stat-available" id="card-متوفر" onclick="handleCardClick('متوفر')">
+                <div class="stat-card neu-raised stat-available" id="card-متوفر" onclick="handleCardClick('متوفر')">
                     <div class="stat-icon">
                         <i class="fas fa-check-circle"></i>
                     </div>
                     <div class="stat-info">
                         <span class="stat-number" id="availableCount">0</span>
-                        <span class="stat-label">متوفر - Available</span>
+                        <span class="stat-label">متوفر</span>
                     </div>
                 </div>
                 
-                <div class="stat-card stat-not-available" id="card-غير متوفر" onclick="handleCardClick('غير متوفر')">
+                <div class="stat-card neu-raised stat-not-available" id="card-غير متوفر" onclick="handleCardClick('غير متوفر')">
                     <div class="stat-icon">
                         <i class="fas fa-times-circle"></i>
                     </div>
                     <div class="stat-info">
                         <span class="stat-number" id="notAvailableCount">0</span>
-                        <span class="stat-label">غير متوفر - Not Avail</span>
+                        <span class="stat-label">غير متوفر</span>
                     </div>
                 </div>
 
-                <div class="stat-card stat-scarce" id="card-شحيح" onclick="handleCardClick('شحيح')">
+                <div class="stat-card neu-raised stat-scarce" id="card-شحيح" onclick="handleCardClick('شحيح')">
                     <div class="stat-icon">
                         <i class="fas fa-exclamation-circle"></i>
                     </div>
                     <div class="stat-info">
                         <span class="stat-number" id="scarceCount">0</span>
-                        <span class="stat-label">شحيح - Scarce</span>
+                        <span class="stat-label">شحيح</span>
                     </div>
                 </div>
 
-                <div class="stat-card stat-missing" id="card-مفقود" onclick="handleCardClick('مفقود')">
+                <div class="stat-card neu-raised stat-missing" id="card-مفقود" onclick="handleCardClick('مفقود')">
                     <div class="stat-icon">
                         <i class="fas fa-minus-circle"></i>
                     </div>
                     <div class="stat-info">
                         <span class="stat-number" id="missingCount">0</span>
-                        <span class="stat-label">مفقود - Missing</span>
+                        <span class="stat-label">مفقود</span>
                     </div>
                 </div>
             </div>
@@ -559,7 +627,7 @@
                     <input
                         type="text"
                         id="searchInput"
-                        class="search-input"
+                        class="search-input neu-inset"
                         placeholder="ابحث عن دواء... / Search drug..."
                         oninput="filterDrugs()"
                     >
@@ -569,15 +637,15 @@
             <!-- Loading Indicator -->
             <div id="loadingIndicator" class="loading">
                 <div class="spinner"></div>
-                <p>جاري التحميل... Loading...</p>
+                <p style="color: var(--text-secondary); font-weight: 600; font-size: 0.9rem;">جاري التحميل... Loading...</p>
             </div>
 
             <!-- Drugs List -->
             <div class="drugs-list-container">
                 <div class="drugs-list-header">
                     <div class="list-header-col list-id">#</div>
-                    <div class="list-header-col list-name">Drug Name - اسم الدواء</div>
-                    <div class="list-header-col list-status">Status - الحالة</div>
+                    <div class="list-header-col list-name">Drug Name</div>
+                    <div class="list-header-col list-status">Status</div>
                 </div>
                 <div class="drugs-list" id="drugsList">
                     <!-- Drugs will be loaded here -->
@@ -586,7 +654,7 @@
 
             <div id="noResults" class="no-results" style="display: none;">
                 <i class="fas fa-search"></i>
-                <p>لا توجد نتائج - No results found</p>
+                <p style="font-weight: 600; font-size: 0.9rem;">لا توجد نتائج - No results found</p>
             </div>
         </div>
     </main>
@@ -671,7 +739,7 @@
                     allDrugs = data.data;
                     filterDrugs(); 
                     updateStats();
-                    showToast('تم تحميل البيانات بنجاح - Data loaded', 'success');
+                    showToast('تم تحميل البيانات بنجاح ', 'success');
                 } else {
                     throw new Error(data.error || 'Failed to load data');
                 }
@@ -688,20 +756,14 @@
         // LOGIC: SMART STATUS DETECTION
         // ============================================
 
-        /**
-         * Helper function to determine style based on partial match.
-         * Allows "متوفر استشارية" to match "متوفر" config.
-         */
         function getStatusConfig(statusString) {
             const status = statusString || '';
             
-            // Check in order of priority (or specificity)
             if (status.includes('غير متوفر')) return STATUS_CONFIG['غير متوفر'];
             if (status.includes('شحيح')) return STATUS_CONFIG['شحيح'];
             if (status.includes('مفقود')) return STATUS_CONFIG['مفقود'];
             if (status.includes('متوفر')) return STATUS_CONFIG['متوفر'];
             
-            // Fallback
             return STATUS_CONFIG['متوفر'];
         }
 
@@ -747,7 +809,6 @@
             noResults.style.display = 'none';
 
             drugsList.innerHTML = filteredDrugs.map(drug => {
-                // Use the smart status function instead of direct lookup
                 const statusConfig = getStatusConfig(drug.status);
 
                 return `
@@ -757,7 +818,6 @@
                         <div class="drug-status">
                             <span class="drug-status-badge ${statusConfig.class}">
                                 <i class="fas ${statusConfig.icon}"></i>
-                                <!-- Displays the full text, e.g. "متوفر استشارية" -->
                                 <span>${drug.status}</span>
                             </span>
                         </div>
@@ -772,12 +832,10 @@
 
             let result = allDrugs;
 
-            // 1. Apply Status Card Filter (using includes to catch compound statuses)
             if (activeStatusFilter) {
                 result = result.filter(drug => drug.status.includes(activeStatusFilter));
             }
 
-            // 2. Apply Search Text Filter
             if (query) {
                 result = result.filter(drug =>
                     drug.name.toLowerCase().includes(query)
@@ -797,7 +855,6 @@
             };
 
             allDrugs.forEach(drug => {
-                // Use smart detection for stats as well
                 if (drug.status.includes('غير متوفر')) stats.notAvailable++;
                 else if (drug.status.includes('شحيح')) stats.scarce++;
                 else if (drug.status.includes('مفقود')) stats.missing++;
@@ -844,7 +901,7 @@
         function showSampleData() {
             allDrugs = [
                 { id: '1', name: 'Paracetamol 500mg', status: 'متوفر' },
-                { id: '2', name: 'Ibuprofen 400mg', status: 'متوفر استشارية' }, // Example of compound status
+                { id: '2', name: 'Ibuprofen 400mg', status: 'متوفر استشارية' },
                 { id: '3', name: 'Amoxicillin 500mg', status: 'شحيح' },
                 { id: '4', name: 'Omeprazole 20mg', status: 'متوفر' },
                 { id: '5', name: 'Metformin 500mg', status: 'غير متوفر' },
@@ -869,7 +926,6 @@
             return div.innerHTML;
         }
 
-        // Auto-refresh every 5 minutes
         setInterval(() => {
             loadDrugs();
         }, 5 * 60 * 1000);
